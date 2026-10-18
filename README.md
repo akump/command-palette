@@ -2,7 +2,7 @@
 
 A keyboard-driven list of commands for RuneLite. Press a hotkey, type a few letters, press `Enter`.
 
-<img src="docs/demo.gif" alt="Typing into the palette: finding a panel, looking up worlds by activity and by coast, a plugin's settings, a sum, the tax on a sale, a timer, xp to a level and a wiki search" width="361">
+<img src="docs/demo.gif" alt="Typing into the palette: finding a panel, a plugin's settings, a sum, the tax on a sale, a timer, xp to a level and a wiki search" width="361">
 
 ## Using it
 
@@ -80,22 +80,6 @@ Timers go up to a day and are lost when the client closes. RuneLite's notificati
 its settings, only sent while the client isn't the window in use; the chat message is there either way when you
 are logged in.
 
-### Worlds
-
-| Command | What it does |
-| --- | --- |
-| World *number* | Looks up a world: type `world 302`, or part of an activity such as `wintertodt`, to see whether it is a members' world and what it is for. Running one opens the side panel's Worlds tab scrolled to that world and highlighted, ready to click. |
-| Previous world | The world you were on before this one, picked out in the Worlds tab to hop back to |
-
-The palette doesn't hop itself; Plugin Hub plugins may only hop from a click in a side panel, so the hop is left to
-you in the [side panel](#the-side-panel). With the side panel turned off, running a world opens the World Hopper
-plugin's panel instead. Each world's icon is the flag of where it is, with a gold star in the corner for a members'
-world and a silver one for a free world, as in the game's own world switcher. A US world's flag has an arrow beside
-it for its coast, as in the game: pointing right on red for the east coast and left on blue for the west, and every
-world's description says where it is, such as `US West` or `Germany`, so `west` or `germany` finds them. The worlds
-you have made favourites in the World Hopper plugin's panel come first and say `Favourite`, which finds just those.
-The world you are on says `Current`. PvP, high risk, Deadman and beta worlds aren't listed.
-
 ### Plugins
 
 | Command | What it does |
@@ -118,22 +102,19 @@ turn it on from the Configuration panel, which asks before turning the other one
 
 ## The side panel
 
-The **Command Palette** panel in the sidebar keeps on screen what is better seen than typed, in six tabs. The
+The **Command Palette** panel in the sidebar keeps on screen what is better seen than typed, in five tabs. The
 palette opens any of them: type `timers`, `session`, `answers`, `pinned` or `custom`. **Side panel** in the
 settings removes it from the sidebar.
 
 | Tab | What it has |
 | --- | --- |
-| Worlds | Every world the palette lists, with a search at the top and a choice of all, members' or free worlds, by number or by players. Click **Hop to world ...** or double-click a world to hop, and **Back to world ...** to return to the one before. Right-click a world to add it to the World Hopper plugin's favourites or take it out; that plugin's own panel shows the change the next time it reloads its list. |
 | Timers | Start a timer by typing `5m herb run` or with one click on a length, and watch the ones running count down, each with a button to cancel it |
 | Session | How long you have been logged in, the xp gained in all and an hour, and the xp in each skill, kept up to date while it is showing |
 | Answers | The last 15 sums, taxes, prices, dry streaks and xp goals worked out in the palette, each with a button to copy it, until the client closes |
 | Pinned | The commands you pin, a click away, and below them the ones you used recently, each with a pin to keep it |
 | Custom | [Commands of your own](#custom-commands), to add, change and delete |
 
-Nothing in the panel hops or acts on a key press: hopping takes a click.
-
-<img src="docs/side-panel.png" alt="The side panel's six tabs: worlds with flags, a search and hop buttons; running timers; this session's xp; recent answers; pinned commands; and custom commands" width="900">
+<img src="docs/side-panel.png" alt="The side panel's five tabs: running timers; this session's xp; recent answers; pinned commands; and custom commands" width="900">
 
 ### Custom commands
 
@@ -144,7 +125,7 @@ the name you will type, and choose what it does:
 | --- | --- |
 | Open a link | `ge` opening `https://prices.runescape.wiki/osrs/all-items?search={text}`: whatever you type after the name goes in place of `{text}`, so `ge abyssal whip` searches for the whip. A link without `{text}` just opens. |
 | Start a timer | `herbs` starting `80m herb run` |
-| Run a palette command | `loot` opening the Loot Tracker panel, or a plugin's settings, a world, a tab of the side panel |
+| Run a palette command | `loot` opening the Loot Tracker panel, or a plugin's settings, a tab of the side panel |
 | Copy text | `cc` copying your clan chat's name |
 | Show text in the chat | `brag` showing `{rsn}: {kc toa} toa, {kc cox} cox` in the chat, where only you see it, and keeping it in the Answers tab |
 
@@ -207,13 +188,11 @@ To keep lines with variables on screen, over the game, with alerts and their his
 | Confirm plugins on/off | On | Ask before turning a plugin on or off |
 | Plugin settings | Off | A command per plugin with settings, to open them |
 | Wiki search | On | Offer a wiki search for whatever is typed. Starting with `?` searches the wiki either way. |
-| Worlds | On | A command per world, to pick it out in the side panel |
 | Timers | On | `timer 5m herb run`. A running timer can be cancelled either way. |
 
 ## Requirements
 
-Nothing beyond RuneLite. The worlds you have made favourites in RuneLite's World Hopper plugin come first, whether
-or not that plugin is on, and the Platform Keys plugin, when it is on, decides between Cmd and Ctrl.
+Nothing beyond RuneLite. The Platform Keys plugin, when it is on, decides between Cmd and Ctrl.
 
 The first time you log in after installing it, the plugin says in the chat which key opens the palette. After an
 update that adds something worth knowing, it says what, once, the next time you log in.
@@ -229,7 +208,6 @@ Start the search with a symbol to narrow the list:
 | --- | --- |
 | `#` | Side panels |
 | `>` | Plugins |
-| `@` | Worlds, as in `@302` |
 | `?` | The wiki search, as in `?abyssal whip` |
 
 ## Adding a command

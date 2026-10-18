@@ -181,19 +181,6 @@ enum Icons implements Icon
 				g.draw(new Ellipse2D.Double(19, 19, 26, 26));
 			}
 		},
-	GLOBE
-		{
-			@Override
-			void draw(Graphics2D g)
-			{
-				g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-				g.draw(new Ellipse2D.Double(8, 8, 48, 48));
-				g.draw(new Ellipse2D.Double(22, 8, 20, 48));
-				line(g, 8, 32, 56, 32);
-				line(g, 13, 20, 51, 20);
-				line(g, 13, 44, 51, 44);
-			}
-		},
 	STAR
 		{
 			@Override

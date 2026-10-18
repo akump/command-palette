@@ -32,7 +32,6 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.ProfileChanged;
-import net.runelite.client.events.WorldsFetch;
 import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.input.KeyManager;
@@ -45,7 +44,7 @@ import org.slf4j.LoggerFactory;
 
 @PluginDescriptor(
 	name = "Command Palette",
-	description = "A hotkey-driven, searchable list of commands: jump to any side panel, look up worlds, open plugin settings",
+	description = "A hotkey-driven, searchable list of commands: jump to any side panel, open plugin settings",
 	tags = {"command", "palette", "sidebar", "panel", "hotkey", "keyboard", "search", "navigation"}
 )
 public class CommandPalettePlugin extends Plugin implements KeyListener, PalettePanel.Listener
@@ -88,12 +87,6 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 	private PluginCommands pluginCommands;
 
 	@Inject
-	private WorldCommands worldCommands;
-
-	@Inject
-	private WorldHopper worldHopper;
-
-	@Inject
 	private RecentCommands recentCommands;
 
 	@Inject
@@ -134,7 +127,6 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 
 	private PalettePanel panel;
 	private SidePanel sidePanel;
-	private WorldPanel worldPanel;
 	// the side panel's place in the sidebar, and whether it is in the sidebar
 	private NavigationButton sideButton;
 	private boolean sideButtonShown;
@@ -164,27 +156,15 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 		// Only keys pressed on the game reach this: the palette's own search closes it on the hotkey itself
 		keyManager.registerKeyListener(this);
 		eventBus.register(sessionCommands);
-		// a hop takes a few game ticks to carry out
-		eventBus.register(worldHopper);
 		// for Ground Marker Variables' answers
 		eventBus.register(variables);
 		createSidePanel();
 		syncSidePanel();
-		loadWorldLocations();
-	}
-
-	// which coast each US world is on, for its icon and description
-	private void loadWorldLocations()
-	{
-		worldCommands.loadLocations(this::refreshWorldPanel);
 	}
 
 	private void createSidePanel()
 	{
-		worldPanel = new WorldPanel(() -> worldCommands.refresh(worldPanel), worldHopper::hop,
-			worldCommands::setFavourite);
 		final Map<SidePanel.Tab, SideTab> tabs = new EnumMap<>(SidePanel.Tab.class);
-		tabs.put(SidePanel.Tab.WORLDS, worldPanel);
 		tabs.put(SidePanel.Tab.TIMERS, new TimersPanel(timers::running, timers::start));
 		tabs.put(SidePanel.Tab.SESSION, new SessionPanel(sessionCommands::snapshot,
 			skill -> Icons.of(skillIconManager.getSkillImage(skill, true))));
@@ -231,7 +211,6 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 				sidePanel.refreshIfShowing(sidePanel.getSelected());
 			}
 		});
-		loadWorldLocations();
 	}
 
 	// the side panel is in the sidebar while the setting says so
@@ -249,18 +228,9 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 		}
 	}
 
-	// keep the player counts and the current world up to date while the world panel is open
-	@Subscribe
-	public void onWorldsFetch(WorldsFetch event)
-	{
-		// the list may have worlds the locations haven't been read for
-		loadWorldLocations();
-	}
-
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
-		refreshWorldPanel();
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			// the previews are of a player who has logged out
@@ -313,18 +283,7 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 	static String welcome(String keys)
 	{
 		return "Command Palette: press " + (keys == null ? "its hotkey" : keys) + " on the game to open"
-			+ " a side panel, a plugin's settings or a world by typing its name. Type help to see the rest.";
-	}
-
-	private void refreshWorldPanel()
-	{
-		SwingUtilities.invokeLater(() ->
-		{
-			if (sidePanel != null)
-			{
-				sidePanel.refreshIfShowing(SidePanel.Tab.WORLDS);
-			}
-		});
+			+ " a side panel or a plugin's settings by typing its name. Type help to see the rest.";
 	}
 
 	@Override
@@ -332,13 +291,11 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 	{
 		keyManager.unregisterKeyListener(this);
 		eventBus.unregister(sessionCommands);
-		eventBus.unregister(worldHopper);
 		eventBus.unregister(variables);
 		clientToolbar.removeNavigation(sideButton);
 		sideButtonShown = false;
 		welcomePending = false;
 		sessionCommands.reset();
-		worldHopper.reset();
 		timers.reset();
 		answers.setOnChange(() -> {});
 		answers.clear();
@@ -504,10 +461,6 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 		{
 			pluginCommands.collectSettings(commands);
 		}
-		if (config.worldCommands())
-		{
-			worldCommands.collect(commands, world -> showWorld(frame, world));
-		}
 		// last, so that they can run any of the others
 		customCommands.collect(commands, byKey(commands)::get);
 		return commands;
@@ -527,19 +480,6 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 			}
 		}
 		return byKey;
-	}
-
-	// the world picked out in the side panel, for the user to click
-	private void showWorld(JFrame frame, int world)
-	{
-		if (!config.sidePanel())
-		{
-			// there is no panel of this plugin's own to pick it out in
-			sidebarCommands.open(frame, WorldCommands.SWITCHER_PANEL);
-			return;
-		}
-		worldPanel.highlight(world);
-		showTab(frame, SidePanel.Tab.WORLDS);
 	}
 
 	private void showTab(JFrame frame, SidePanel.Tab tab)

@@ -18,12 +18,12 @@ import org.junit.Test;
 
 public class HelpPreviewTest
 {
-	private static HelpCommand help(boolean worlds)
+	private static HelpCommand help(boolean timers)
 	{
-		return new HelpCommand(config(worlds));
+		return new HelpCommand(config(timers));
 	}
 
-	private static CommandPaletteConfig config(boolean worlds)
+	private static CommandPaletteConfig config(boolean timers)
 	{
 		return new CommandPaletteConfig()
 		{
@@ -34,9 +34,9 @@ public class HelpPreviewTest
 			}
 
 			@Override
-			public boolean worldCommands()
+			public boolean timerCommands()
 			{
-				return worlds;
+				return timers;
 			}
 		};
 	}
@@ -44,8 +44,8 @@ public class HelpPreviewTest
 	@Test
 	public void listsOnlyTheGroupsThatAreOn()
 	{
-		assertTrue(help(true).text().contains("world 302"));
-		assertFalse(help(false).text().contains("world 302"));
+		assertTrue(help(true).text().contains("timer 5m herb run"));
+		assertFalse(help(false).text().contains("timer 5m herb run"));
 	}
 
 	/**

@@ -21,7 +21,7 @@ import org.junit.rules.TestRule;
 import org.junit.runners.model.Statement;
 
 /**
- * The side panel's tabs other than the Worlds one, which has a test of its own.
+ * The side panel and its tabs.
  */
 public class SidePanelTest
 {
@@ -111,12 +111,12 @@ public class SidePanelTest
 			contents.put(tab, counting.get(tab));
 		}
 		final SidePanel panel = new SidePanel(contents, () -> "Ctrl+P", () -> {});
-		assertEquals(SidePanel.Tab.WORLDS, panel.getSelected());
-		assertEquals(1, counting.get(SidePanel.Tab.WORLDS).refreshes);
-
-		panel.select(SidePanel.Tab.TIMERS);
 		assertEquals(SidePanel.Tab.TIMERS, panel.getSelected());
 		assertEquals(1, counting.get(SidePanel.Tab.TIMERS).refreshes);
+
+		panel.select(SidePanel.Tab.SESSION);
+		assertEquals(SidePanel.Tab.SESSION, panel.getSelected());
+		assertEquals(1, counting.get(SidePanel.Tab.SESSION).refreshes);
 		panel.stop();
 	}
 
@@ -204,7 +204,7 @@ public class SidePanelTest
 		final Map<SidePanel.Tab, SideTab> contents = new EnumMap<>(SidePanel.Tab.class);
 		for (SidePanel.Tab each : SidePanel.Tab.values())
 		{
-			contents.put(each, each == SidePanel.Tab.WORLDS ? tab : new Counting());
+			contents.put(each, each == SidePanel.Tab.TIMERS ? tab : new Counting());
 		}
 		final SidePanel panel = new SidePanel(contents, () -> "Ctrl+P", () -> {});
 		panel.setSize(panel.getPreferredSize().width, 600);

@@ -93,9 +93,8 @@ public interface CommandPaletteConfig extends Config
 	@ConfigItem(
 		keyName = SIDE_PANEL_KEY,
 		name = "Side panel",
-		description = "Add a Command Palette panel to the sidebar, with tabs for the worlds (to hop with a click),"
-			+ " running timers, this session's xp, the palette's recent answers, your pinned commands and"
-			+ " commands of your own",
+		description = "Add a Command Palette panel to the sidebar, with tabs for running timers, this session's xp,"
+			+ " the palette's recent answers, your pinned commands and commands of your own",
 		position = 5
 	)
 	default boolean sidePanel()
@@ -190,21 +189,6 @@ public interface CommandPaletteConfig extends Config
 	default boolean pluginSettingsCommands()
 	{
 		return false;
-	}
-
-	@ConfigItem(
-		keyName = "worldCommands",
-		name = "Worlds",
-		description = "List every world, to look one up by its number or activity, the World Hopper plugin's"
-			+ " favourites first. Running one highlights it in the side panel's Worlds tab, where a click hops,"
-			+ " or with the side panel off opens the World Hopper plugin's panel."
-			+ " PvP, high risk and Deadman worlds are left out.",
-		section = commandsSection,
-		position = 7
-	)
-	default boolean worldCommands()
-	{
-		return true;
 	}
 
 	@ConfigItem(

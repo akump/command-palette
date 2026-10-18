@@ -7,7 +7,6 @@ final class Query
 {
 	static final char PANELS = '#';
 	static final char PLUGINS = '>';
-	static final char WORLDS = '@';
 	static final char WIKI = '?';
 
 	private static final char NONE = 0;
@@ -27,7 +26,7 @@ final class Query
 		if (!trimmed.isEmpty())
 		{
 			final char first = trimmed.charAt(0);
-			if (first == PANELS || first == PLUGINS || first == WORLDS || first == WIKI)
+			if (first == PANELS || first == PLUGINS || first == WIKI)
 			{
 				return new Query(first, trimmed.substring(1).trim());
 			}
@@ -63,8 +62,6 @@ final class Query
 				return hasKind(command, SidebarCommands.PANEL_KIND) || hasKind(command, SidebarCommands.SIDEBAR_KIND);
 			case PLUGINS:
 				return hasKind(command, PluginCommands.KIND) || hasKind(command, PluginCommands.SETTINGS_KIND);
-			case WORLDS:
-				return hasKind(command, WorldCommands.KIND);
 			default:
 				return false;
 		}

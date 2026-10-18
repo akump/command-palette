@@ -26,7 +26,6 @@ class SidePanel extends PluginPanel
 
 	enum Tab
 	{
-		WORLDS("Worlds", Icons.GLOBE),
 		TIMERS("Timers", Icons.TIMER),
 		SESSION("Session", Icons.CLOCK),
 		ANSWERS("Answers", Icons.EQUALS),
@@ -62,7 +61,7 @@ class SidePanel extends PluginPanel
 	private final JLabel help;
 	// counts down and updates the session while they are on screen
 	private final Timer ticker = new Timer(TICK_MILLIS, e -> tick());
-	private Tab selected = Tab.WORLDS;
+	private Tab selected = Tab.values()[0];
 
 	/**
 	 * @param contents what each tab shows, in the order of {@link Tab}
@@ -96,7 +95,7 @@ class SidePanel extends PluginPanel
 			group.addTab(materialTab);
 			tabs.put(tab, materialTab);
 		}
-		group.select(tabs.get(Tab.WORLDS));
+		group.select(tabs.get(selected));
 
 		// how to find out what else the palette can do, below every tab
 		final JButton helpButton = new JButton("Help");

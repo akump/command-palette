@@ -91,8 +91,8 @@ public class GameTypingTest
 	@Test
 	public void theWelcomeNamesTheHotkey()
 	{
-		assertEquals("Command Palette: press Cmd+P on the game to open a side panel, a plugin's settings"
-			+ " or a world by typing its name. Type help to see the rest.", CommandPalettePlugin.welcome("Cmd+P"));
+		assertEquals("Command Palette: press Cmd+P on the game to open a side panel or a plugin's"
+			+ " settings by typing its name. Type help to see the rest.", CommandPalettePlugin.welcome("Cmd+P"));
 		assertTrue(CommandPalettePlugin.welcome(null).startsWith("Command Palette: press its hotkey "));
 	}
 }

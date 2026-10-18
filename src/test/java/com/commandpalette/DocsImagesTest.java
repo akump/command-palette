@@ -9,7 +9,6 @@ import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,14 +23,11 @@ import javax.swing.SwingUtilities;
 import net.runelite.api.Skill;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.laf.RuneLiteLAF;
-import net.runelite.http.api.worlds.World;
-import net.runelite.http.api.worlds.WorldRegion;
-import net.runelite.http.api.worlds.WorldType;
 import org.junit.Assume;
 import org.junit.Test;
 
 /**
- * Renders the README's still pictures to build/docs: the palette, and the side panel's five tabs side by side.
+ * Renders the README's still pictures to build/docs: the palette, and the side panel's tabs side by side.
  * Copy them into docs/ after changing how either looks. The content is stand-ins for what a running client would
  * show, worked out by the plugin's own code where it can be.
  */
@@ -60,12 +56,6 @@ public class DocsImagesTest
 		return icon("/skill_icons_small/" + skill.getName().toLowerCase(Locale.ROOT) + ".png");
 	}
 
-	private static World world(int id, String activity, WorldRegion region, int players, boolean members)
-	{
-		return World.builder().id(id).activity(activity).region(region).players(players)
-			.types(members ? EnumSet.of(WorldType.MEMBERS) : EnumSet.noneOf(WorldType.class)).build();
-	}
-
 	@Test
 	public void renderDocs() throws Exception
 	{
@@ -89,14 +79,11 @@ public class DocsImagesTest
 	private static BufferedImage palette()
 	{
 		final List<Command> recent = List.of(
-			new Command("World 330", "Favourite - Members - US West - House Party",
-				WorldIcons.of(WorldLocation.US_WEST, true), () -> {}),
 			new Command("Loot Tracker", SidebarCommands.OPEN_DETAIL, icon(PLUGINS + "loottracker/panel_icon.png"),
 				() -> {}),
 			new Command("Timers", "Open in the Command Palette panel", Icons.TIMER, () -> {}));
 		final List<Command> pinned = List.of(
-			new Command("Screen Markers", "Open settings", Icons.COG, () -> {}),
-			new Command("Previous world", "World 302", Icons.RECENT, () -> {}));
+			new Command("Screen Markers", "Open settings", Icons.COG, () -> {}));
 		final List<Command> commands = new ArrayList<>();
 		final String[][] panels = {
 			{"Configuration", "config/config_icon.png"},
@@ -194,7 +181,6 @@ public class DocsImagesTest
 	private static BufferedImage sidePanel(SidePanel.Tab shown, Consumer<CustomPanel> editing)
 	{
 		final Map<SidePanel.Tab, SideTab> contents = new EnumMap<>(SidePanel.Tab.class);
-		contents.put(SidePanel.Tab.WORLDS, worlds());
 		final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
 		final Timers timers = new Timers(executor, null, null, null);
 		timers.start(Timers.parse("5m herb run"));
@@ -213,46 +199,11 @@ public class DocsImagesTest
 		{
 			editing.accept(custom);
 		}
-		if (shown == SidePanel.Tab.WORLDS)
-		{
-			((WorldPanel) contents.get(SidePanel.Tab.WORLDS)).highlight(302);
-		}
 		final BufferedImage image = paint(panel, SIDE_PANEL_HEIGHT);
 		panel.stop();
 		timers.reset();
 		executor.shutdownNow();
 		return image;
-	}
-
-	private static WorldPanel worlds()
-	{
-		final List<World> worlds = List.of(
-			world(330, "House Party, Gilded Altar", WorldRegion.UNITED_STATES_OF_AMERICA, 1043, true),
-			world(420, "Group Iron Ironman", WorldRegion.UNITED_STATES_OF_AMERICA, 812, true),
-			world(301, "Trade - Free", WorldRegion.UNITED_STATES_OF_AMERICA, 1265, false),
-			world(302, "Trade - Members", WorldRegion.UNITED_KINGDOM, 1843, true),
-			world(307, "Wintertodt", WorldRegion.UNITED_KINGDOM, 921, true),
-			world(353, "1250 skill total", WorldRegion.UNITED_STATES_OF_AMERICA, 553, true),
-			world(416, "Tempoross", WorldRegion.UNITED_STATES_OF_AMERICA, 750, true),
-			world(447, "", WorldRegion.GERMANY, 176, true),
-			world(521, "", WorldRegion.AUSTRALIA, 193, true));
-		final WorldPanel[] holder = new WorldPanel[1];
-		holder[0] = new WorldPanel(() -> holder[0].show(worlds, world ->
-		{
-			switch (world.getId())
-			{
-				case 330:
-				case 420:
-					return WorldLocation.US_WEST;
-				case 301:
-				case 353:
-				case 416:
-					return WorldLocation.US_EAST;
-				default:
-					return WorldLocation.of(world.getRegion(), null);
-			}
-		}, id -> id == 330 || id == 420, 307, 330, true), world -> {}, (id, favourite) -> {});
-		return holder[0];
 	}
 
 	private static SessionCommands.Snapshot session()
@@ -296,14 +247,13 @@ public class DocsImagesTest
 		final List<Command> commands = List.of(
 			new Command("panel:Loot Tracker", "Loot Tracker", SidebarCommands.OPEN_DETAIL,
 				icon(PLUGINS + "loottracker/panel_icon.png"), () -> {}),
-			new Command("world:previous", "Previous world", "World 302", Icons.RECENT, () -> {}),
 			new Command("sidepanel:timers", "Timers", "Open in the Command Palette panel", Icons.TIMER, () -> {}),
 			new Command("settings:Screen Markers", "Screen Markers", "Open settings", Icons.COG, () -> {}),
 			new Command("client:screenshot", "Take screenshot", "", Icons.CAMERA, () -> {}),
 			new Command("panel:Notes", "Notes", SidebarCommands.OPEN_DETAIL, icon(PLUGINS + "notes/notes_icon.png"),
 				() -> {}));
-		return new PinnedPanel(() -> commands, command -> {}, () -> List.of("panel:Loot Tracker", "world:previous"),
-			command -> {}, () -> List.of("sidepanel:timers", "settings:Screen Markers", "client:screenshot",
+		return new PinnedPanel(() -> commands, command -> {}, () -> List.of("panel:Loot Tracker", "settings:Screen Markers"),
+			command -> {}, () -> List.of("sidepanel:timers", "client:screenshot",
 			"panel:Notes"));
 	}
 

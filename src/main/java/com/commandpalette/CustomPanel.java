@@ -55,7 +55,7 @@ class CustomPanel extends SideTab
 		+ " goes, and what you type after the name fills it: <b>ge abyssal whip</b>. " + VARIABLES_HINT;
 	private static final String TIMER_HINT = "A length, then what it is for: <b>80m herb run</b>.";
 	private static final String COMMAND_HINT = "Any command the palette lists: a side panel, a plugin's settings, a"
-		+ " world, a tab of this panel and the rest.";
+		+ " tab of this panel and the rest.";
 	private static final String COPY_HINT = "The text to copy, such as a clan chat's name. " + VARIABLES_HINT;
 	private static final String SHOW_HINT = "Shown in the chat, where only you see it, and kept in Answers: <b>{rsn}"
 		+ " is {lvl_total} total</b>. " + VARIABLES_HINT;

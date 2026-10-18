@@ -76,15 +76,6 @@ class HelpCommand
 		{
 			commands.row("<i>plugin name</i> settings", "Open that plugin's settings");
 		}
-		if (config.worldCommands())
-		{
-			commands.row("world 302, wintertodt", config.sidePanel()
-				? "Pick out a world in the side panel, to click" : "Look up a world; Enter opens the World Switcher");
-			if (config.sidePanel())
-			{
-				commands.row("previous world", "Pick out the world you were on before");
-			}
-		}
 		if (config.sidePanel())
 		{
 			commands.row("timers, session, answers, pinned, custom", "Open that tab of the Command Palette side panel");
@@ -113,7 +104,6 @@ class HelpCommand
 		final Section narrowing = new Section("Narrowing the list");
 		narrowing.row("# loot", "Only side panels");
 		narrowing.row("&gt; loot", "Only plugins");
-		narrowing.row("@ 302", "Only worlds");
 		narrowing.row("? abyssal whip", "Only the wiki search");
 
 		final Section tips = new Section("Tips");
