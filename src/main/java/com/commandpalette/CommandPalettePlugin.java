@@ -17,7 +17,6 @@ import javax.inject.Inject;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JRootPane;
-import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.GameState;
@@ -443,7 +442,7 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 			for (SidePanel.Tab tab : SidePanel.Tab.values())
 			{
 				commands.add(new Command(SIDE_PANEL_KIND + tab.name().toLowerCase(Locale.ROOT), tab.getTitle(),
-					"Open in the " + SidePanel.NAME + " panel", tab.getIcon(), () -> showTab(frame, tab)));
+					"Open in the " + SidePanel.NAME + " panel", tab.getIcon(), () -> showTab(tab)));
 			}
 		}
 		if (config.clientCommands())
@@ -482,10 +481,10 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 		return byKey;
 	}
 
-	private void showTab(JFrame frame, SidePanel.Tab tab)
+	private void showTab(SidePanel.Tab tab)
 	{
 		sidePanel.select(tab);
-		sidebarCommands.open(frame, SidePanel.NAME);
+		clientToolbar.openPanel(sideButton);
 	}
 
 	private void createDialog(JFrame frame)
@@ -512,11 +511,13 @@ public class CommandPalettePlugin extends Plugin implements KeyListener, Palette
 	private Point location(JFrame frame)
 	{
 		final Container content = frame.getContentPane();
-		final JTabbedPane sidebar = Sidebar.find(frame);
+		final Container sidebar = Sidebar.find(frame);
 		final int sidebarWidth = sidebar != null && sidebar.isVisible() ? sidebar.getWidth() : 0;
 		final Point origin = content.getLocationOnScreen();
+		// the sidebar can be on either side of the game
+		final int left = sidebarWidth > 0 && sidebar.getX() + sidebarWidth / 2 < content.getWidth() / 2 ? sidebarWidth : 0;
 		return new Point(
-			origin.x + Math.max(0, (content.getWidth() - sidebarWidth - dialog.getWidth()) / 2),
+			origin.x + left + Math.max(0, (content.getWidth() - sidebarWidth - dialog.getWidth()) / 2),
 			origin.y + content.getHeight() / 6);
 	}
 

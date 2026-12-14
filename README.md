@@ -221,8 +221,9 @@ row for it to `HelpCommand`.
 ## How panels are opened
 
 RuneLite's API can open a panel only for the plugin that owns it, so this plugin works on the client window's
-Swing components instead (see `Sidebar`): the sidebar is a tabbed pane with a tab per panel, and selecting a tab
-is what clicking its icon does. No reflection is involved.
+Swing components instead (see `Sidebar`). The sidebar paints its own tabs, so their names are read from its tooltips
+and their icons from what it paints, and a panel is opened by passing the sidebar a click on its tab. No reflection
+is involved. `SidebarCommandsTest` runs against the client's real sidebar, so it fails if an update changes it.
 
 ## Development
 

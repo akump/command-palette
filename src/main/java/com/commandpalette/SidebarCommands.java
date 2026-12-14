@@ -1,13 +1,10 @@
 package com.commandpalette;
 
-import java.awt.Component;
 import java.awt.Container;
 import java.util.List;
 import javax.inject.Inject;
 import javax.swing.JButton;
-import javax.swing.JTabbedPane;
-import net.runelite.client.config.ConfigManager;
-import net.runelite.client.config.RuneLiteConfig;
+import net.runelite.client.ui.ClientToolbar;
 
 /**
  * A command per side panel, plus ones to close the open panel and to hide or show the whole sidebar.
@@ -19,43 +16,34 @@ class SidebarCommands
 	static final String OPEN_DETAIL = "Open panel";
 	static final String SHOWING_DETAIL = "Open panel (showing)";
 
-	// what the client sets while the sidebar is hidden, so that it starts hidden next time
-	private static final String SIDEBAR_CLOSED_KEY = "clientSidebarClosed";
-
-	private final Runnable onForcedOpen;
+	private final ClientToolbar clientToolbar;
 
 	@Inject
-	SidebarCommands(ConfigManager configManager)
+	SidebarCommands(ClientToolbar clientToolbar)
 	{
-		this(() -> configManager.unsetConfiguration(RuneLiteConfig.GROUP_NAME, SIDEBAR_CLOSED_KEY));
-	}
-
-	SidebarCommands(Runnable onForcedOpen)
-	{
-		this.onForcedOpen = onForcedOpen;
+		this.clientToolbar = clientToolbar;
 	}
 
 	void collect(Container window, List<Command> out)
 	{
-		final JTabbedPane sidebar = Sidebar.find(window);
+		final Container sidebar = Sidebar.find(window);
 		if (sidebar == null)
 		{
 			return;
 		}
 
-		final boolean showing = sidebar.isVisible() && sidebar.getSelectedIndex() >= 0;
-		for (int i = 0; i < sidebar.getTabCount(); i++)
+		boolean showing = false;
+		for (Sidebar.Tab tab : Sidebar.tabs(window, sidebar))
 		{
-			final Component panel = sidebar.getComponentAt(i);
-			final String tooltip = sidebar.getToolTipTextAt(i);
-			final String name = tooltip == null || tooltip.isEmpty() ? "Panel " + (i + 1) : tooltip;
-			final boolean current = showing && sidebar.getSelectedIndex() == i;
-			out.add(new Command(PANEL_KIND + name, name, current ? SHOWING_DETAIL : OPEN_DETAIL, sidebar.getIconAt(i),
-				() -> Sidebar.open(window, sidebar, panel, onForcedOpen)));
+			final String name = tab.getName();
+			final boolean current = sidebar.isVisible() && tab.isSelected();
+			showing |= current;
+			out.add(new Command(PANEL_KIND + name, name, current ? SHOWING_DETAIL : OPEN_DETAIL, tab.getIcon(),
+				() -> open(window, name)));
 		}
 		if (showing)
 		{
-			out.add(new Command(SIDEBAR_KIND + "close", "Close side panel", "", Icons.CLOSE, () -> sidebar.setSelectedIndex(-1)));
+			out.add(new Command(SIDEBAR_KIND + "close", "Close side panel", "", Icons.CLOSE, this::closePanel));
 		}
 
 		final JButton toggle = Sidebar.toggleButton(window, sidebar);
@@ -65,19 +53,40 @@ class SidebarCommands
 		}
 	}
 
-	/**
-	 * Opens the side panel of that name, if there is one.
-	 */
-	void open(Container window, String name)
+	// Shows the sidebar with no panel open, whether or not it was hidden
+	private void closePanel()
 	{
-		final JTabbedPane sidebar = Sidebar.find(window);
-		for (int i = 0; sidebar != null && i < sidebar.getTabCount(); i++)
+		clientToolbar.openPanel(null);
+	}
+
+	/**
+	 * Opens the side panel of that name, if there is one, showing the sidebar if it is hidden.
+	 */
+	private void open(Container window, String name)
+	{
+		final Container sidebar = Sidebar.find(window);
+		if (sidebar == null)
 		{
-			if (name.equals(sidebar.getToolTipTextAt(i)))
+			return;
+		}
+		// listed again, as the tabs may have moved since the command was made
+		for (Sidebar.Tab tab : Sidebar.tabs(window, sidebar))
+		{
+			if (!name.equals(tab.getName()))
 			{
-				Sidebar.open(window, sidebar, sidebar.getComponentAt(i), onForcedOpen);
-				return;
+				continue;
 			}
+			if (!sidebar.isVisible())
+			{
+				// clicking the tab that was selected when the sidebar was hidden would close its panel
+				closePanel();
+				tab.click();
+			}
+			else if (!tab.isSelected())
+			{
+				tab.click();
+			}
+			return;
 		}
 	}
 }
